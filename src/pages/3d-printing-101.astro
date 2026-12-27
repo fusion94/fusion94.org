@@ -1,0 +1,1012 @@
+---
+// Standalone page: intentionally not linked from the nav, footer, or blog,
+// and excluded from the sitemap in astro.config.mjs.
+// Audience: a 12 year old learning on a Bambu Lab P1P with an AMS.
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+
+const toc = [
+  { id: 'how-it-works', label: 'How it works' },
+  { id: 'printer', label: 'Meet the P1P' },
+  { id: 'ams', label: 'Meet the AMS' },
+  { id: 'filament', label: 'Filament' },
+  { id: 'first-print', label: 'Your first print' },
+  { id: 'settings', label: 'Settings' },
+  { id: 'color', label: 'Printing in color' },
+  { id: 'models', label: 'Find and design' },
+  { id: 'challenges', label: 'Challenges' },
+  { id: 'troubleshooting', label: 'Fix it' },
+  { id: 'care', label: 'Printer care' },
+  { id: 'safety', label: 'Safety rules' },
+  { id: 'glossary', label: 'Glossary' },
+];
+
+const steps = [
+  { n: '01', title: 'Get a model', body: 'A model is a 3D shape saved as a file. You can download one that somebody else made, or design your own.' },
+  { n: '02', title: 'Slice it', body: 'A program called a slicer cuts the model into hundreds of thin layers and writes the instructions the printer follows.' },
+  { n: '03', title: 'Print it', body: 'The printer melts plastic and draws each layer on top of the last one, from the bottom up. Small things take minutes. Big things take hours.' },
+  { n: '04', title: 'Pop it off', body: 'Wait for the plate to cool, flex it, and your part pops off. Most prints are ready to use right away.' },
+];
+
+const specs = [
+  { value: '256 mm', label: 'Biggest print, each direction (about 10 inches)' },
+  { value: '220°C', label: 'How hot the nozzle gets for PLA' },
+  { value: '0.2 mm', label: 'Normal layer height, about 2 sheets of paper' },
+  { value: '4', label: 'Colors in one print with one AMS' },
+];
+
+const printerParts = [
+  { title: 'Toolhead', body: 'The part that zooms around. It holds the nozzle, the fans, and a tiny blade that cuts the filament when the printer swaps colors.' },
+  { title: 'Nozzle', body: 'The metal tip where melted plastic comes out. The hole is 0.4 mm wide, about as wide as four hairs side by side. It is the hottest part of the printer.' },
+  { title: 'Build plate', body: 'The gold, bumpy sheet your print sticks to. It is held down by magnets, so you can lift it off and bend it to release a print.' },
+  { title: 'Screen and buttons', body: 'The P1P has a small screen with arrow buttons, not a touchscreen. You can start, pause, and stop prints here.' },
+  { title: 'Camera', body: 'A small camera lets you check on a print from the Bambu Handy app and record a timelapse. It is slow, more like a slideshow than a video.' },
+  { title: 'Poop chute', body: 'Yes, that is what people call it. When the printer changes colors it pushes out a little blob of leftover plastic at the back. Put a box there to catch them.' },
+];
+
+const amsSteps = [
+  { title: 'Cut the end clean', body: 'Snip the tip of the filament at an angle with flush cutters so it is sharp and straight, not bent or blobby.' },
+  { title: 'Drop the spool in', body: 'Open the AMS lid and set the spool on the rollers in an empty slot. The filament should come off the top of the spool, toward the back.' },
+  { title: 'Feed it into the slot', body: 'Push the filament into the feeder hole for that slot. When you feel the AMS grab it and pull, let go.' },
+  { title: 'Tell it what you loaded', body: 'Bambu spools have a chip, so the AMS already knows the color and type. For other brands, set the color and type in Bambu Studio or the app.' },
+  { title: 'Close the lid', body: 'The lid keeps the filament dry. Keep it closed and leave the little packs of drying beads inside.' },
+];
+
+const amsRules = [
+  { title: 'No squishy filament', body: 'Flexible filament (TPU) bends and jams inside the AMS. If you ever print TPU, it goes on the spool holder on the back of the printer instead.' },
+  { title: 'No scratchy filament', body: 'Glow in the dark, carbon fiber, and some glitter filaments are like sandpaper. They wear out the nozzle and the AMS. Skip them for now.' },
+  { title: 'Watch out for cardboard spools', body: 'Cardboard spools can slip and shed dust inside the AMS. Plastic spools work best.' },
+  { title: 'Never yank filament', body: 'If filament is stuck, do not pull hard. Use the unload button on the printer or in the app, and get an adult if it still will not move.' },
+];
+
+const filaments = [
+  { name: 'PLA', verdict: 'Start here', notes: 'Easy to print, comes in every color, and works great in the AMS. Use this for almost everything. It gets soft in a hot car, so it is not for things that live outside.' },
+  { name: 'PLA Silk and Matte', verdict: 'Go for it', notes: 'Still PLA, just shiny or flat looking. Fun for dragons, vases, and anything you want to show off.' },
+  { name: 'PETG', verdict: 'Try it later', notes: 'Tougher than PLA and handles heat better. A little stringier and it needs to stay dry. Good for parts that get used hard.' },
+  { name: 'TPU', verdict: 'With an adult', notes: 'Bendy and rubbery, like a phone case. It cannot go in the AMS and prints slowly.' },
+  { name: 'ABS and ASA', verdict: 'Not on this printer', notes: 'These need a closed-in printer to stay warm, and they make fumes you should not breathe. The P1P is open, so skip them.' },
+];
+
+const firstPrintSteps = [
+  { title: 'Check the plate', body: 'Make sure the build plate is clean, flat on the bed, and lined up with the corners at the back. Nothing left over from the last print.' },
+  { title: 'Open Bambu Studio', body: 'On the left side, check three things: the printer says P1P, the plate type says Textured PEI, and the filament list matches what is in the AMS. The sync button next to the filaments pulls the list straight from the AMS.' },
+  { title: 'Add a model', body: 'Drag a model file into the window, or open one from MakerWorld. It shows up sitting on a picture of your build plate.' },
+  { title: 'Lay it flat', body: 'Turn the model so its biggest flat side sits on the plate. A print with a wide, flat bottom sticks better and needs fewer supports.' },
+  { title: 'Slice it', body: 'Click Slice plate. Bambu Studio shows how long the print takes and how much filament it uses.' },
+  { title: 'Check the preview', body: 'Drag the slider on the right side up and down to watch the print build layer by layer. If something is printing in thin air with nothing below it, it needs supports.' },
+  { title: 'Send it', body: 'Click Print plate, pick the AMS slot to use, and send it. The printer warms up, checks the bed, and starts.' },
+  { title: 'Watch the first layer', body: 'Stay for the first few minutes. The lines should be smooth, a little squished, and touching each other. If they are curling up or dragging around, stop the print and check the fix-it list below.' },
+  { title: 'Let it cool, then pop it off', body: 'When it is done, wait a few minutes for the plate to cool. Lift the plate off, bend it a little, and the print lets go. No scraping needed.' },
+];
+
+const settings = [
+  { term: 'Layer height', body: 'How thick each layer is. 0.2 mm is the normal setting. Smaller layers look smoother but take longer.' },
+  { term: 'Walls', body: 'The outside shell of your part. Two is normal. Use three or four when the part needs to be strong.' },
+  { term: 'Infill', body: 'The pattern inside your part. Prints are mostly hollow! 15 percent is plenty for almost everything.' },
+  { term: 'Supports', body: 'Extra plastic that holds up parts hanging in the air, like an outstretched arm. You snap them off after. Try turning the model first so you do not need them.' },
+  { term: 'Brim', body: 'A thin flat ring around the bottom that helps tall, skinny prints stay stuck. It peels off when you are done.' },
+];
+
+const colorCards = [
+  { title: 'Paint your model', body: 'Add up to four filaments in Bambu Studio, then use the Color Painting tool to paint parts of the model in different colors. The slicer works out the rest.' },
+  { title: 'Color swaps take time', body: 'For every swap the printer cuts the filament, pulls it back, loads the new one, and flushes out the old color. A print with lots of swaps can take many times longer.' },
+  { title: 'Color swaps make waste', body: 'The flushed plastic comes out the poop chute, and the printer also builds a small block called a prime tower. Both are normal.' },
+  { title: 'Change color by layer', body: 'The cheapest trick: switch colors as the print gets taller, like a name tag with a white base and blue letters on top. That is only one swap for the whole print.' },
+  { title: 'Print a bunch at once', body: 'The waste is per swap, not per part. Printing six keychains together wastes about the same as printing one, so fill the plate.' },
+  { title: 'Never run out', body: 'Load two spools of the same color and type, and the AMS can switch to the second one by itself when the first runs out.' },
+];
+
+const modelSites = [
+  { name: 'MakerWorld', href: 'https://makerworld.com', body: 'Made by Bambu Lab. Most models already have print settings for the P1P and the AMS, so they are the easiest place to start.' },
+  { name: 'Printables', href: 'https://www.printables.com', body: 'A huge library with a friendly community and lots of contests.' },
+  { name: 'Thangs', href: 'https://thangs.com', body: 'A search engine that looks through many model sites at once.' },
+];
+
+const cadTools = [
+  { name: 'Tinkercad', href: 'https://www.tinkercad.com', body: 'Free and runs in a web browser. You build things by sticking shapes together and cutting holes. Start here.' },
+  { name: 'Onshape', href: 'https://www.onshape.com', body: 'Real engineering software in a web browser. Try it once Tinkercad starts to feel too simple.' },
+  { name: 'Autodesk Fusion', href: 'https://www.autodesk.com/products/fusion-360/personal', body: 'What a lot of grown-up makers use. Powerful, with plenty of video lessons online.' },
+];
+
+const challenges = [
+  { title: 'Print the test model', body: 'The printer comes with a few models that are already sliced. Print one before you change anything. It proves everything works.' },
+  { title: 'Print a 3DBenchy', body: 'The little tugboat is the most famous test print in the world. It takes well under an hour on a P1P and checks a bit of everything.' },
+  { title: 'Print something useful', body: 'A cable clip, a headphone hook, a pencil cup, a box for the filament poop. This is when printing stops being a toy and becomes a tool.' },
+  { title: 'Print in two colors', body: 'Make a keychain or name tag with a different color on top. One color swap, quick to print, and it looks great.' },
+  { title: 'Paint a model with four colors', body: 'Find a small model on MakerWorld and paint it yourself with the Color Painting tool. Check the time and waste before you hit print.' },
+  { title: 'Design your own part', body: 'Open Tinkercad and make a name tag with your name on it. You made a real object out of an idea.' },
+  { title: 'Measure and make it fit', body: 'Use calipers to measure something real, then design a holder, stand, or cap that fits it. This is how engineers work.' },
+  { title: 'Fix something broken', body: 'Find a snapped clip, a missing knob, or a lost game piece around the house and print a replacement. Level complete.' },
+];
+
+const problems = [
+  { problem: 'The print will not stick', cause: 'The plate has fingerprints on it, or the wrong plate type is picked', fix: 'Wash the plate with warm water and dish soap, dry it, and hold it by the edges. Check that the slicer says Textured PEI.' },
+  { problem: 'A big pile of plastic spaghetti', cause: 'The print came loose, or part of it was printing in thin air', fix: 'Stop the print. Clean the plate, lay the model flat, and turn on supports if the preview shows parts floating.' },
+  { problem: 'Thin hairs between parts', cause: 'The filament soaked up water from the air', fix: 'A few hairs are normal and pull right off. If it is a lot, ask an adult to help dry the filament, and keep the AMS lid closed.' },
+  { problem: 'The AMS cannot load or pull back the filament', cause: 'A tangled spool, a bent tip, or filament snapped inside the tube', fix: 'Check that the spool spins freely. Unload it, cut the tip clean, and load it again. If a piece is stuck in the tube, get an adult.' },
+  { problem: 'Nothing is coming out of the nozzle', cause: 'The nozzle is clogged', fix: 'Stop the print and get an adult. Clearing a clog means working on a hot nozzle.' },
+  { problem: 'The corners are curling up', cause: 'The part is cooling too fast, or the plate is dirty', fix: 'Clean the plate, add a brim, and keep the printer away from open windows and fans.' },
+  { problem: 'The layers suddenly shifted sideways', cause: 'The nozzle bumped into the print, or something blocked the printer', fix: 'Make sure nothing is touching the printer, including the filament tubes and cables at the back. Then try again.' },
+  { problem: 'An error code shows up', cause: 'The printer found a problem and paused itself', fix: 'Read the message on the screen or in the Bambu Handy app. It usually says exactly what to check. If you are not sure, ask.' },
+];
+
+const care = [
+  { icon: '🧽', title: 'Wash the plate', body: 'Warm water and dish soap whenever prints stop sticking. Dry it fully and only touch the edges. Fingerprints are the enemy.' },
+  { icon: '💩', title: 'Empty the poop', body: 'Clear the pile behind the printer before it stacks up and blocks the chute. A printed bucket is a great early project.' },
+  { icon: '✂️', title: 'Flush cutters', body: 'For snipping filament tips and trimming supports. Cut away from yourself and wear safety glasses, because little bits fly.' },
+  { icon: '📏', title: 'Calipers', body: 'A super accurate ruler. The moment you start measuring real things is the moment you start designing real parts.' },
+  { icon: '📦', title: 'Keep filament dry', body: 'Filament soaks up water from the air like a sponge. Keep the AMS lid shut and store extra spools in a sealed bin with drying beads.' },
+  { icon: '🔧', title: 'Leave the rest to an adult', body: 'Swapping nozzles, cleaning the rods, and anything involving tools inside the printer is a job to do together.' },
+];
+
+const safety = [
+  { title: 'The nozzle is seriously hot', body: 'It runs at about 220°C, more than twice as hot as boiling water. Never touch the nozzle or the metal around it, even right after a print ends.' },
+  { title: 'The bed is hot too', body: 'The plate heats to around 60°C. That is hot enough to hurt. Wait for it to cool before you grab your print.' },
+  { title: 'Hands out while it moves', body: 'The P1P has open sides and the toolhead moves very fast. Keep fingers, sleeves, and long hair out of the printer whenever it is on. Pause it first, every time.' },
+  { title: 'Ask before a long print', body: 'Tell an adult before starting anything that runs for hours or overnight, and make sure someone is home.' },
+  { title: 'Fresh air', body: 'Print in a room with some airflow, not right next to your bed. Stick to PLA and PETG.' },
+  { title: 'Not for food', body: 'Prints have tiny grooves where germs hide. No printed cups, plates, or forks, and nothing that goes in your mouth.' },
+  { title: 'Sharp things are sharp', body: 'Cutters, scrapers, and freshly snapped supports can all cut you. Cut away from your body and wear safety glasses.' },
+  { title: 'When in doubt, stop', body: 'A weird smell, a grinding noise, smoke, or anything scary: press stop, step back, and get an adult. Nobody will ever be mad that you stopped a print.' },
+];
+
+const glossary = [
+  { term: 'Filament', def: 'The plastic string the printer melts. It comes on a spool.' },
+  { term: 'PLA', def: 'The easiest kind of filament, and the one you will use most.' },
+  { term: 'Nozzle', def: 'The hot metal tip the plastic comes out of.' },
+  { term: 'Toolhead', def: 'The moving part that carries the nozzle around.' },
+  { term: 'Build plate', def: 'The bumpy sheet your print sticks to.' },
+  { term: 'AMS', def: 'Automatic Material System. The box on top that holds four spools and swaps between them.' },
+  { term: 'Model', def: 'A 3D shape saved as a file. STL and 3MF are the two common kinds.' },
+  { term: 'Slicer', def: 'The program that turns a model into printer instructions. Yours is Bambu Studio.' },
+  { term: 'Layer', def: 'One thin slice of your print. A small print can have hundreds.' },
+  { term: 'Infill', def: 'The pattern inside a print that keeps it from being solid plastic.' },
+  { term: 'Supports', def: 'Snap-off plastic that holds up parts hanging in the air.' },
+  { term: 'Overhang', def: 'Any part of a model that sticks out with nothing under it.' },
+  { term: 'Purge', def: 'Flushing the old color out of the nozzle before printing with a new one.' },
+  { term: 'Prime tower', def: 'A small block printed next to your model during color prints. It gets thrown away.' },
+  { term: 'Timelapse', def: 'A sped-up video of your print growing, made by the printer camera.' },
+  { term: 'CAD', def: 'Computer-aided design. Software for drawing your own 3D models.' },
+];
+---
+
+<html lang="en">
+  <head>
+    <BaseHead
+      title={`Getting Started with 3D Printing | ${SITE_TITLE}`}
+      description="A beginner's guide to 3D printing on the Bambu Lab P1P with an AMS, written for young makers: how it works, loading filament, your first print, printing in color, fixing problems, and staying safe."
+      image="/images/3d-printer.webp"
+    />
+  </head>
+  <body>
+    <Header />
+    <main>
+
+      <!-- Hero -->
+      <section class="hero-section">
+        <div class="hero-glow"></div>
+        <div class="hero-content">
+          <div class="eyebrow">3D Printing 101 · Bambu Lab P1P + AMS</div>
+          <h1>Getting Started with 3D Printing</h1>
+          <p class="hero-sub">
+            You have a P1P and an AMS, which means you can turn an idea into a
+            real thing you can hold, in up to four colors. This guide shows you
+            how, one step at a time.
+          </p>
+          <nav class="toc" aria-label="On this page">
+            {toc.map(t => <a href={`#${t.id}`}>{t.label}</a>)}
+          </nav>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="how-it-works" class="guide-section">
+        <div class="section-header">
+          <h2>How It Works</h2>
+          <p>
+            Think of a very precise hot glue gun controlled by a robot. It melts
+            plastic and draws your part one thin layer at a time, stacking
+            layers until the whole thing is done. Every print follows the same
+            four steps.
+          </p>
+        </div>
+        <div class="grid grid-4">
+          {steps.map(s => (
+            <div class="card">
+              <div class="card-num">{s.n}</div>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Printer -->
+      <section id="printer" class="guide-section">
+        <div class="section-header">
+          <h2>Meet the P1P</h2>
+          <p>
+            The P1P is a fast printer. Its toolhead can move quicker than your
+            eyes can follow, and it measures its own bed before every print so
+            you do not have to. Here are the parts worth knowing by name.
+          </p>
+        </div>
+        <div class="spec-strip">
+          {specs.map(s => (
+            <div class="spec">
+              <div class="spec-value">{s.value}</div>
+              <div class="spec-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+        <div class="grid grid-3">
+          {printerParts.map(c => (
+            <div class="card">
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </div>
+          ))}
+        </div>
+        <h3 class="sub-heading">Watch: unboxing and setting up a P1P</h3>
+        <figure class="video">
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/ZN8wtk6YBSE"
+              title="Bambu Lab P1P - High Speed 3D Printer - Unbox & Setup"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <figcaption>
+            Bambu Lab P1P: Unbox and Setup, by
+            <a href="https://www.youtube.com/@JustVlads" target="_blank" rel="noopener">Just Vlad</a>
+            on YouTube.
+          </figcaption>
+        </figure>
+        <div class="callout">
+          <strong>Two ways to run it.</strong> Bambu Studio is the program on
+          the computer where you set up and slice prints. Bambu Handy is the
+          phone app for watching prints and starting models from MakerWorld.
+          Both need a Bambu account, so ask a parent to set that up with you.
+        </div>
+        <h3 class="sub-heading">Watch: setting up and using Bambu Handy</h3>
+        <figure class="video">
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/1LDr5t5vWaE"
+              title="How to Setup & Use Bambu Handy - Full Tutorial"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <figcaption>
+            How to Setup and Use Bambu Handy: Full Tutorial, by
+            <a href="https://www.youtube.com/@3DPrintDood" target="_blank" rel="noopener">3D Print Dood</a>
+            on YouTube.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- AMS -->
+      <section id="ams" class="guide-section">
+        <div class="section-header">
+          <h2>Meet the AMS</h2>
+          <p>
+            AMS stands for Automatic Material System. It is the box that holds
+            four spools of filament and feeds the printer whichever one it
+            asks for. That is how you get more than one color in a single
+            print, without touching anything.
+          </p>
+        </div>
+
+        <h3 class="sub-heading first">How to load a spool</h3>
+        <ol class="steps-list">
+          {amsSteps.map((p, i) => (
+            <li>
+              <span class="step-num">{i + 1}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <h3 class="sub-heading">Watch: loading filament</h3>
+        <figure class="video">
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/SpuxeUXsWLU"
+              title="How to Load Filament in a Bambu Lab 3D Printer (AMS + External)"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <figcaption>
+            How to Load Filament in a Bambu Lab 3D Printer (AMS + External), by
+            <a href="https://www.youtube.com/@3DPrintDuo" target="_blank" rel="noopener">3D Print Duo</a>
+            on YouTube.
+          </figcaption>
+        </figure>
+
+        <h3 class="sub-heading">AMS rules</h3>
+        <div class="grid grid-4">
+          {amsRules.map(c => (
+            <div class="card">
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Filament -->
+      <section id="filament" class="guide-section">
+        <div class="section-header">
+          <h2>Filament</h2>
+          <p>
+            Filament is the plastic string your printer melts. There are lots
+            of kinds, but you only need one to start: plain PLA. Bambu Studio
+            sets the right temperatures for you when you pick the filament
+            type.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kind</th><th>Should you use it?</th><th>What to know</th></tr>
+            </thead>
+            <tbody>
+              {filaments.map(f => (
+                <tr>
+                  <td class="cell-strong nowrap">{f.name}</td>
+                  <td class="cell-accent nowrap">{f.verdict}</td>
+                  <td>{f.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>Keep it dry.</strong> Filament soaks up water from the air.
+          Wet filament makes stringy, rough prints and you may hear it pop and
+          crackle as it prints. Keep the AMS lid closed and store extra spools
+          in a sealed bin. For the full nerdy version, read
+          <a href="/blog/2025-01-24-ams-dry-pods/">AMS Humidity Control: The Complete Guide</a>.
+        </div>
+      </section>
+
+      <!-- First print -->
+      <section id="first-print" class="guide-section">
+        <div class="section-header">
+          <h2>Your First Print, Step by Step</h2>
+          <p>
+            Do it this way the first few times. After that it becomes
+            automatic, like tying your shoes.
+          </p>
+        </div>
+        <ol class="steps-list">
+          {firstPrintSteps.map((p, i) => (
+            <li>
+              <span class="step-num">{i + 1}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <h3 class="sub-heading">Watch: a first print on the P1P</h3>
+        <figure class="video">
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/37HiYOfReX4"
+              title="How to Print FIRST PRINT on Bambu P1P & P1S"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <figcaption>
+            How to Print First Print on Bambu P1P and P1S, by
+            <a href="https://www.youtube.com/@3DPrintDood" target="_blank" rel="noopener">3D Print Dood</a>
+            on YouTube.
+          </figcaption>
+        </figure>
+        <div class="callout">
+          <strong>Failed prints are normal.</strong> Everybody who 3D prints has
+          made a pile of spaghetti. A failed print is not you messing up. It is
+          the printer telling you what to change next time.
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="settings" class="guide-section">
+        <div class="section-header">
+          <h2>The Five Settings Worth Knowing</h2>
+          <p>
+            Bambu Studio has hundreds of settings. You can ignore almost all of
+            them, because the built-in ones are already good. These five are
+            the ones that actually change your print.
+          </p>
+        </div>
+        <dl class="def-grid">
+          {settings.map(s => (
+            <div class="def-item">
+              <dt>{s.term}</dt>
+              <dd>{s.body}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="callout">
+          <strong>Change one thing at a time.</strong> If you change five
+          settings and the print gets better, you will not know which one
+          helped. Scientists test one thing at a time, and so should you.
+        </div>
+      </section>
+
+      <!-- Color -->
+      <section id="color" class="guide-section">
+        <div class="section-header">
+          <h2>Printing in Color</h2>
+          <p>
+            This is the best part of having an AMS. It also has a cost in time
+            and filament, so it pays to be smart about it.
+          </p>
+        </div>
+        <div class="grid grid-3">
+          {colorCards.map(c => (
+            <div class="card">
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </div>
+          ))}
+        </div>
+        <h3 class="sub-heading">Watch: printing in multiple colors</h3>
+        <figure class="video">
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/xwuf-kZlpH8"
+              title="How to Print in Multiple Colors in Bambu Studio"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <figcaption>
+            How to Print in Multiple Colors in Bambu Studio, by
+            <a href="https://www.youtube.com/@3DPrintDood" target="_blank" rel="noopener">3D Print Dood</a>
+            on YouTube.
+          </figcaption>
+        </figure>
+        <div class="callout">
+          <strong>Check before you print.</strong> After slicing a color print,
+          look at the time and the filament numbers. Bambu Studio shows how
+          much plastic goes into the model and how much gets flushed away. If
+          the waste is bigger than the model, try fewer colors or print
+          several copies at once.
+        </div>
+      </section>
+
+      <!-- Models -->
+      <section id="models" class="guide-section">
+        <div class="section-header">
+          <h2>Find Models, Then Design Your Own</h2>
+          <p>
+            You do not have to design anything to start. People share millions
+            of free models online. Look for ones with photos of real prints, and
+            ask a parent before you make an account anywhere.
+          </p>
+        </div>
+        <div class="grid grid-3">
+          {modelSites.map(s => (
+            <a class="card card-link" href={s.href} target="_blank" rel="noopener">
+              <h3>{s.name} <span class="arrow">↗</span></h3>
+              <p>{s.body}</p>
+            </a>
+          ))}
+        </div>
+
+        <h3 class="sub-heading">When you are ready to design</h3>
+        <p class="sub-intro">
+          Downloading is fun. Designing is a superpower, because you can make
+          the exact thing that does not exist anywhere else.
+        </p>
+        <ul class="link-list">
+          {cadTools.map(c => (
+            <li>
+              <a href={c.href} target="_blank" rel="noopener">{c.name}</a>
+              <span>{c.body}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Challenges -->
+      <section id="challenges" class="guide-section">
+        <div class="section-header">
+          <h2>Eight Challenges</h2>
+          <p>
+            Work through these in order. Each one teaches you something new, and
+            by the end you will be designing and printing your own parts.
+          </p>
+        </div>
+        <ol class="steps-list">
+          {challenges.map((p, i) => (
+            <li>
+              <span class="step-num">{i + 1}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- Troubleshooting -->
+      <section id="troubleshooting" class="guide-section">
+        <div class="section-header">
+          <h2>Fix It</h2>
+          <p>
+            When a print goes wrong, find what you see in this list. Most
+            problems have a simple fix.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>What you see</th><th>Why it happens</th><th>What to do</th></tr>
+            </thead>
+            <tbody>
+              {problems.map(p => (
+                <tr>
+                  <td class="cell-strong">{p.problem}</td>
+                  <td>{p.cause}</td>
+                  <td>{p.fix}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Care -->
+      <section id="care" class="guide-section">
+        <div class="section-header">
+          <h2>Printer Care and Tools</h2>
+          <p>
+            A printer that is looked after just keeps working. Most of it takes
+            less than a minute.
+          </p>
+        </div>
+        <div class="grid grid-3">
+          {care.map(t => (
+            <div class="card">
+              <div class="card-icon">{t.icon}</div>
+              <h3>{t.title}</h3>
+              <p>{t.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Safety -->
+      <section id="safety" class="guide-section">
+        <div class="section-header">
+          <h2>Safety Rules</h2>
+          <p>
+            A 3D printer is a real tool, not a toy. It is safe when you follow
+            the rules, the same way a stove or a drill is.
+          </p>
+        </div>
+        <div class="grid grid-4">
+          {safety.map((s, i) => (
+            <div class="card">
+              <div class="card-num">RULE {i + 1}</div>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Glossary -->
+      <section id="glossary" class="guide-section">
+        <div class="section-header">
+          <h2>Glossary</h2>
+          <p>Words you will keep hearing.</p>
+        </div>
+        <dl class="glossary">
+          {glossary.map(g => (
+            <div class="glossary-item">
+              <dt>{g.term}</dt>
+              <dd>{g.def}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <!-- Closing -->
+      <section class="closing-section">
+        <blockquote>
+          "Print something bad this weekend. Print something better next weekend."
+        </blockquote>
+        <p>
+          That is the whole secret. Load some PLA, pick a model, and press
+          print. You will learn more from your first ten prints than from any
+          guide, including this one.
+        </p>
+        <a class="top-link" href="#how-it-works">Back to the top ↑</a>
+      </section>
+
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* Hero */
+  .hero-section {
+    position: relative;
+    overflow: hidden;
+    padding: 5rem 0 3.5rem;
+  }
+  .hero-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(245,158,11,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; }
+  .eyebrow {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+  .hero-section h1 {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    margin: 0 0 1rem;
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 640px;
+    margin: 0 0 2rem;
+    line-height: 1.6;
+  }
+
+  /* Table of contents */
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .toc a {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-secondary);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .toc a:hover {
+    color: var(--accent);
+    border-color: rgba(245,158,11,0.35);
+  }
+
+  /* Sections */
+  .guide-section {
+    padding: 4rem 0;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 64px;
+  }
+  .section-header { margin-bottom: 2rem; }
+  .section-header h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.75rem;
+  }
+  .section-header p {
+    color: var(--text-secondary);
+    max-width: 720px;
+    margin: 0;
+  }
+  .sub-heading {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 2.75rem 0 1rem;
+  }
+  .sub-intro {
+    max-width: 720px;
+    margin: 0 0 1.25rem;
+  }
+  .fine-print {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    max-width: 720px;
+    margin: 0.75rem 0 0;
+  }
+
+  /* Card grids */
+  .grid { display: grid; gap: 1.25rem; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    display: block;
+    padding: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.01em;
+  }
+  .card p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .card-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.6rem;
+  }
+  .card-icon { font-size: 1.75rem; margin-bottom: 0.75rem; }
+  .card-link { transition: border-color 0.2s, transform 0.2s; }
+  .card-link:hover {
+    border-color: rgba(245,158,11,0.25);
+    transform: translateY(-2px);
+  }
+  .card-link h3 { color: var(--text-primary); }
+  .arrow { color: var(--accent); font-size: 0.85em; }
+
+  /* Callout */
+  .callout {
+    margin-top: 2rem;
+    padding: 1.1rem 1.4rem;
+    max-width: 860px;
+    background: rgba(245, 158, 11, 0.05);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    font-size: 0.925rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .callout strong { color: var(--text-primary); }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .table-wrap table {
+    margin: 0;
+    min-width: 640px;
+  }
+  .table-wrap th, .table-wrap td {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .table-wrap tbody tr:last-child td { border-bottom: none; }
+  .table-wrap th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .cell-strong { color: var(--text-primary); font-weight: 600; }
+  .nowrap { white-space: nowrap; }
+
+  /* Definition grid (slicer settings) */
+  .def-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem 2.5rem;
+    margin: 0;
+  }
+  .def-item dt {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.3rem;
+  }
+  .def-item dd {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Link list (CAD tools) */
+  .link-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 860px;
+  }
+  .link-list li {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .link-list li:last-child { border-bottom: none; }
+  .link-list a { font-weight: 600; }
+  .link-list span { color: var(--text-secondary); }
+
+  /* First prints */
+  .steps-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 860px;
+  }
+  .steps-list li {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps-list li:last-child { border-bottom: none; }
+  .step-num {
+    flex-shrink: 0;
+    width: 2.1rem;
+    height: 2.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(245,158,11,0.4);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .steps-list h3 { font-size: 1rem; font-weight: 700; margin: 0.25rem 0 0.35rem; }
+  .steps-list p { font-size: 0.9rem; margin: 0; line-height: 1.6; }
+
+  /* Glossary */
+  .glossary {
+    margin: 0;
+    columns: 2;
+    column-gap: 3rem;
+  }
+  .glossary-item {
+    break-inside: avoid;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .glossary-item dt {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .glossary-item dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Spec strip */
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .spec {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 14px;
+    background: rgba(245, 158, 11, 0.04);
+  }
+  .spec-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .spec-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  }
+  .sub-heading.first { margin-top: 0; }
+  .cell-accent { color: var(--accent); font-weight: 600; }
+
+  /* Video */
+  .video { margin: 0; max-width: 860px; }
+  .video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-card);
+  }
+  .video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .video figcaption {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.6rem;
+  }
+
+  /* Closing */
+  .closing-section {
+    padding: 4rem 0 5rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .closing-section blockquote {
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--text-secondary);
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0 auto 1.25rem;
+    max-width: 560px;
+  }
+  .closing-section p {
+    max-width: 560px;
+    margin: 0 auto 1.5rem;
+    font-size: 0.95rem;
+  }
+  .top-link { font-size: 0.9rem; font-weight: 500; }
+
+  @media (max-width: 1024px) {
+    .grid-4, .spec-strip { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .def-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .grid-3, .grid-4, .def-grid { grid-template-columns: 1fr; }
+    .glossary { columns: 1; }
+    .link-list li { grid-template-columns: 1fr; gap: 0.2rem; }
+    .guide-section { padding: 3rem 0; }
+  }
+</style>
